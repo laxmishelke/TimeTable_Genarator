@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% block title %}View Timetable{% endblock %}
+{% block page_title %}{{ tt.name }}{% endblock %}
+
+{% block content %}
+<div class="view-page">
+  <div class="card">
+    <div class="card-header">
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <span class="tag {% if tt.status == 'active' %}badge-active{% else %}badge-danger{% endif %}">{{ tt.status }}</span>
+        <span style="font-size: 0.8125rem; color: var(--text-muted);">Generated: {{ tt.generated_at.strftime('%Y-%m-%d %H:%M') }}</span>
+      </div>
+      <div style="display: flex; gap: 0.75rem;">
+        {% if tt.status != 'active' %}
+        <form method="POST" action="{{ url_for('admin.activate_timetable', timetable_id=tt.id) }}">
+          <button type="submit" class="btn btn-primary btn-sm">🚀 Activate Timetable</button>
+        </form>
+        {% endif %}
+        <button onclick="window.print()" class="btn btn-outline btn-sm">🖨️ Print / Save as PDF</button>
+        <form method="GET" action="{{ request.path }}" style="display: inline;">
+           <button type="submit" class="btn btn-outline btn-sm">🔄 Sync Metadata</button>
+        </form>
+        <a href="{{ url_for('admin.timetables') }}" class="btn btn-outline btn-sm">Back to List</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter -->
+  <div class="card" style="padding: 1rem; margin-bottom: 2rem;">
+    <form method="GET" style="display: flex; align-items: flex-end; gap: 1rem;">
+      <div class="form-group" style="flex: 1; margin-bottom: 0;">
+        <label class="form-label">Filter by Class</label>
+        <select name="group_id" class="form-input" onchange="this.form.submit()">
+          <option value="">-- All Classes --</option>
+          {% for group in groups %}
+          <option value="{{ group.id }}" {% if filter_group == group.id %}selected{% endif %}>{{ group.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </form>
+  </div>
+
+  <!-- Grids -->
+  {% if not grids %}
+    <div class="card">
+      <p style="padding: 2rem; text-align: center; color: var(--text-muted);">No class schedules found in this timetable.</p>
+    </div>
+  {% endif %}
+
+  {% for group, grid in grids.items() %}
+    <div class="card" style="margin-bottom: 3rem;">
+      <div class="doc-header" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-bottom: 2px solid var(--border-color); padding: 1.5rem;">
+        <h1 class="college-name" style="font-size: 1.75rem; font-weight: 800; margin-bottom: 0.25rem; color: var(--text-color);">
+          {{ current_user.college_name or "College / Institution Name" }}
+        </h1>
+        <div style="font-size: 1.125rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.5rem;">
+          Department of {{ group.department.name if group.department else 'N/A' }} — {{ (group.department.shift|capitalize) if group.department else 'N/A' }} Shift
+        </div>
+        <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--primary); margin: 0;">
+          Class: {{ group.name }} ({{ group.student_count }} Students)
+        </h2>
+      </div>
+      <div style="overflow-x: auto; padding: 1.5rem;">
+        <table class="tt-grid">
+          <thead>
+            <tr>
+              <th style="width: 120px;">Time Slot</th>
+              {% for day in days %}
+              <th>{{ day }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for slot in slots if not slot.shift or not group.department or slot.shift == group.department.shift %}
+            <tr>
+              <td class="slot-cell">
+                <div class="slot-label">Slot {{ slot.slot_number }}</div>
+                <div class="slot-time">{{ slot.start_time_12h }} – {{ slot.end_time_12h }}</div>
+              </td>
+              {% for day in days %}
+              <td class="entry-cell">
+                {% set entry = grid[day][slot.id] %}
+                {% if entry %}
+                  <div class="tt-card" title="Teacher: {{ entry.teacher.name }}">
+                    <div class="tt-subject">
+                      {{ entry.subject.name }}
+                      {% if 'lab' in entry.type %}
+                        <span class="lab-tag">{{ entry.type | replace('lab_', '') }}</span>
+                      {% endif %}
+                    </div>
+                    <div class="tt-code">{{ entry.subject.code }}</div>
+                    <div class="tt-room">📍 {{ entry.room.name }}</div>
+                    <div class="tt-teacher">👤 {{ entry.teacher.name }}</div>
+                  </div>
+                {% else %}
+                  <div class="tt-empty">Free</div>
+                {% endif %}
+              </td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endfor %}
+
+  {% if conflict_count > 0 %}
+  <div class="card hide-print" style="border-left: 5px solid #f87171;">
+    <div class="card-header hide-print">
+      <h2 class="card-title" style="color: #f87171;">⚠️ Conflicts Detected ({{ conflict_count }})</h2>
+    </div>
+    <div style="padding: 1.5rem; display: flex; flex-direction: column; gap: 0.875rem;">
+      {% for type, msgs in conflicts.items() %}
+        {% for msg in msgs %}
+          <div style="background: rgba(248, 113, 113, 0.05); padding: 0.75rem 1rem; border-radius: var(--radius-md); font-size: 0.875rem;">
+            <strong>{{ type | capitalize }}</strong>: {{ msg }}
+          </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+  .tt-grid { width: 100%; border-collapse: collapse; min-width: 900px; }
+  .tt-grid th { padding: 1rem; text-align: left; font-size: 0.8125rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid var(--border-color); }
+  .tt-grid td { border: 1px solid var(--border-color); vertical-align: top; }
+  
+  .slot-cell { padding: 1rem; background: transparent; }
+  .slot-label { font-weight: 800; font-size: 0.9375rem; color: var(--primary); }
+  .slot-time { font-size: 0.75rem; color: var(--text-muted); }
+
+  .entry-cell { padding: 0.5rem; height: 120px; width: 160px; }
+  .tt-card {
+    height: 100%; display: flex; flex-direction: column; padding: 0.75rem;
+    background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.2);
+    border-radius: var(--radius-md); box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  }
+  .tt-subject { font-weight: 700; font-size: 0.8125rem; line-height: 1.2; margin-bottom: 0.25rem; height: 2.4em; overflow: hidden; }
+  .lab-tag { 
+    display: inline-block; padding: 2px 5px; border-radius: 4px; 
+    background: #f59e0b; color: white; font-size: 0.625rem; 
+    font-weight: 800; text-transform: uppercase; margin-left: 4px;
+    vertical-align: middle; line-height: 1;
+  }
+  .tt-code { font-size: 0.6875rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem; }
+  .tt-room, .tt-teacher { font-size: 0.6875rem; color: var(--text-muted); }
+  .tt-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: rgba(255,255,255,0.05); text-transform: uppercase; letter-spacing: 1px; }
+
+  @media print {
+    body { background: white !important; padding: 0 !important; }
+    .sidebar, .navbar, .btn, .tag, .hide-print, .view-page > .card:nth-child(1), .view-page > .card:nth-child(2) { display: none !important; }
+    .card { border: none !important; box-shadow: none !important; margin: 0 !important; padding: 0 !important; width: 100% !important; margin-bottom: 3rem !important; page-break-inside: avoid; }
+    .tt-grid { min-width: 0 !important; width: 100% !important; }
+    .tt-grid th, .tt-grid td { border: 1px solid #ddd !important; padding: 5px !important; }
+    .tt-card { 
+      background: white !important; color: black !important; border: 1px solid #ccc !important; 
+      box-shadow: none !important; padding: 5px !important; height: auto !important;
+    }
+    .tt-subject { height: auto !important; color: black !important; }
+    .tt-code, .tt-room, .tt-teacher { color: #333 !important; }
+    .tt-grid th { color: #000 !important; }
+    .view-page { margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: none !important; }
+    h2.card-title { display: block !important; margin-bottom: 5px !important; color: black !important; }
+  }
+</style>
+{% endblock %}

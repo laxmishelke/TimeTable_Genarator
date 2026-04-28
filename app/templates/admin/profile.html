@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Edit Profile{% endblock %}
+{% block page_title %}👤 Edit Administrator Profile{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px;">
+  <form method="POST" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem;">
+    
+    <div style="display: flex; gap: 1rem;">
+      <div class="form-group" style="flex: 1;">
+        <label class="form-label">Full Name</label>
+        <input type="text" name="name" class="form-input" value="{{ current_user.name }}" required>
+      </div>
+      <div class="form-group" style="flex: 1;">
+        <label class="form-label">Email Address</label>
+        <input type="email" name="email" class="form-input" value="{{ current_user.email }}" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">New Password</label>
+      <input type="password" name="password" class="form-input" placeholder="Leave blank to keep current password">
+    </div>
+
+    <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid var(--border-color);">
+
+    <div class="form-group">
+      <label class="form-label">College / Institution Name</label>
+      <input type="text" name="college_name" class="form-input" value="{{ current_user.college_name or '' }}" placeholder="e.g. Pune Institute of Computer Technology">
+      <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.5rem;">This name will appear centrally at the top of generated timetables and PDFs.</p>
+    </div>
+
+    <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
+      <button type="submit" class="btn btn-primary">Save Profile Setup</button>
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Cancel</a>
+    </div>
+
+  </form>
+</div>
+{% endblock %}

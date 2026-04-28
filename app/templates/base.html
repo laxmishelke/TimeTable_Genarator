@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{% endblock %} | Timetable System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="layout">
+    <!-- ──────────────────────────────────────────────────────────────────
+         Sidebar Navigation
+         ────────────────────────────────────────────────────────────────── -->
+    <aside class="sidebar">
+      <div class="logo">
+        <span>🗓️</span>
+        <span>Schedulize</span>
+      </div>
+
+      <ul class="nav-links">
+        {% if current_user.is_authenticated %}
+          {% if current_user.role == 'admin' %}
+            <li>
+              <a href="{{ url_for('admin.dashboard') }}"
+                 class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                 📊 Dashboard
+              </a>
+            </li>
+            <li>
+              <a href="{{ url_for('admin.generate_timetable') }}"
+                 class="nav-link {% if request.endpoint == 'admin.generate_timetable' %}active{% endif %}">
+                 ⚡ Generate
+              </a>
+            </li>
+            <li>
+              <a href="{{ url_for('admin.timetables') }}"
+                 class="nav-link {% if request.endpoint == 'admin.timetables' %}active{% endif %}">
+                 📅 Timetables
+              </a>
+            </li>
+            <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid var(--border-color);">
+            <li>
+              <a href="{{ url_for('admin.rooms') }}"
+                 class="nav-link {% if 'rooms' in request.endpoint %}active{% endif %}">
+                 🏫 Rooms
+              </a>
+            </li>
+            <li>
+              <a href="{{ url_for('admin.departments') }}"
+                 class="nav-link {% if 'departments' in request.endpoint %}active{% endif %}">
+                 🏢 Departments
+              </a>
+            </li>
+            <li>
+              <a href="{{ url_for('admin.teachers') }}"
+                 class="nav-link {% if 'teachers' in request.endpoint %}active{% endif %}">
+                 🎓 Teachers
+              </a>
+            </li>
+            <li>
+              <a href="{{ url_for('admin.subjects') }}"
+                 class="nav-link {% if 'subjects' in request.endpoint %}active{% endif %}">
+                 📖 Subjects
+              </a>
+            </li>
+            <li>
+              <a href="{{ url_for('admin.groups') }}"
+                 class="nav-link {% if 'groups' in request.endpoint %}active{% endif %}">
+                 👥 Classes
+              </a>
+            </li>
+            <li>
+              <a href="{{ url_for('admin.students') }}"
+                 class="nav-link {% if 'students' in request.endpoint %}active{% endif %}">
+                 👨‍🎓 Students
+              </a>
+            </li>
+            <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid var(--border-color);">
+
+          {% elif current_user.role == 'teacher' %}
+            <li>
+              <a href="{{ url_for('teacher.schedule') }}" class="nav-link">
+                 👨‍🏫 Dashboard
+              </a>
+            </li>
+          {% elif current_user.role == 'student' %}
+            <li>
+              <a href="{{ url_for('student.schedule') }}" class="nav-link">
+                 🎓 My Schedule
+              </a>
+            </li>
+          {% endif %}
+
+
+        {% else %}
+          <li>
+            <a href="{{ url_for('auth.login') }}" class="nav-link active">
+               🔐 Login
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+    </aside>
+
+    <!-- ──────────────────────────────────────────────────────────────────
+         Main Dashboard Area
+         ────────────────────────────────────────────────────────────────── -->
+    <main class="main-content">
+      <header style="margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between;">
+        <h1 style="font-weight: 800; font-size: 1.75rem;">{% block page_title %}{% endblock %}</h1>
+        {% if current_user.is_authenticated %}
+        <div class="profile-dropdown" style="position: relative; cursor: pointer;">
+          <div style="display: flex; align-items: center; gap: 1rem;" onclick="document.getElementById('profile-menu').classList.toggle('show')">
+            <div style="text-align: right;">
+              <div style="font-weight: 700; font-size: 0.9375rem;">{{ current_user.name }}</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">{{ current_user.role }}</div>
+            </div>
+            <div style="width: 40px; height: 40px; border-radius: 999px; background: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 800; color: white;">
+              {{ current_user.name[0] }}
+            </div>
+          </div>
+          <div id="profile-menu" class="dropdown-menu" style="display: none; position: absolute; top: 100%; right: 0; background: white; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05); border-radius: var(--radius-md); border: 1px solid var(--border-color); min-width: 160px; z-index: 50; flex-direction: column; padding: 0.5rem; margin-top: 0.5rem;">
+            {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('admin.profile') }}" style="padding: 0.6rem 1rem; color: var(--text-primary); text-decoration: none; font-size: 0.875rem; font-weight: 600; border-radius: var(--radius-sm);  text-align: left; display: block;" onmouseover="this.style.background='var(--bg-body)'" onmouseout="this.style.background='transparent'">
+               👤 Edit Profile
+            </a>
+            <div style="border-top: 1px solid var(--border-color); margin: 0.25rem 0;"></div>
+            {% endif %}
+            <a href="{{ url_for('auth.logout') }}" style="padding: 0.6rem 1rem; color: #ef4444; text-decoration: none; font-size: 0.875rem; font-weight: 600; border-radius: var(--radius-sm); text-align: left; display: block;" onmouseover="this.style.background='var(--bg-body)'" onmouseout="this.style.background='transparent'">
+               🚪 Logout
+            </a>
+          </div>
+        </div>
+        {% endif %}
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash-message flash-{{ category }}">
+              <span style="font-weight: 600;">
+                {{ '✅' if category == 'success' else '⚠️' }} {{ message }}
+              </span>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <script>
+    window.addEventListener('click', function(e) {
+      if (!e.target.closest('.profile-dropdown')) {
+        const menu = document.getElementById('profile-menu');
+        if (menu && menu.classList.contains('show')) {
+          menu.classList.remove('show');
+        }
+      }
+    });
+  </script>
+  <style>
+    .dropdown-menu.show { display: flex !important; }
+  </style>
+</body>
+</html>

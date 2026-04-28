@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Manage Subjects{% endblock %}
+{% block page_title %}📖 Subject Catalog{% endblock %}
+
+{% block content %}
+<div class="subjects-page">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Curriculum Subjects</h2>
+      <a href="{{ url_for('admin.add_subject') }}" class="btn btn-primary">＋ Add Subject</a>
+    </div>
+    <div style="padding: 1.5rem;">
+      {% if subjects %}
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.875rem;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--border-color); color: var(--text-muted); text-align: left;">
+              <th style="padding: 1rem 0.5rem; font-weight: 700;">Code</th>
+              <th style="padding: 1rem 0.5rem; font-weight: 700;">Subject Name</th>
+              <th style="padding: 1rem 0.5rem; font-weight: 700;">Department</th>
+              <th style="padding: 1rem 0.5rem; font-weight: 700;">Assigned Classes</th>
+              <th style="padding: 1rem 0.5rem; font-weight: 700;">Lec/Wk</th>
+              <th style="padding: 1rem 0.5rem; font-weight: 700;">Lab?</th>
+              <th style="padding: 1rem 0.5rem; font-weight: 700;">Credits</th>
+              <th style="padding: 1rem 0.5rem; font-weight: 700;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in subjects %}
+            <tr style="border-bottom: 1px solid var(--border-color);">
+              <td style="padding: 1.25rem 0.5rem; font-weight: 800; color: var(--primary);">{{ s.code }}</td>
+              <td style="padding: 1.25rem 0.5rem; font-weight: 700;">{{ s.name }}</td>
+              <td style="padding: 1.25rem 0.5rem;">{{ s.department.name if s.department else 'N/A' }}</td>
+              <td style="padding: 1.25rem 0.5rem;">
+                {% for gs in s.group_assignments.all() %}
+                  <span class="tag" style="background: var(--bg-main); font-size: 0.75rem; margin-right: 0.25rem; font-weight: 600;">{{ gs.group.name }}</span>
+                {% else %}
+                  <span style="color:var(--text-muted); font-style:italic; font-size:0.75rem;">None</span>
+                {% endfor %}
+              </td>
+              <td style="padding: 1.25rem 0.5rem;">{{ s.lectures_per_week }}</td>
+              <td style="padding: 1.25rem 0.5rem;">
+                {% if s.requires_lab %}
+                  <span class="tag" style="background: rgba(6,182,212,0.1); color: #06b6d4;">🧪 LAB</span>
+                {% else %}
+                  <span class="tag" style="background: rgba(99,102,241,0.1); color: var(--primary); opacity: 0.3;">─</span>
+                {% endif %}
+              </td>
+              <td style="padding: 1.25rem 0.5rem;">{{ s.credit_hours }}</td>
+              <td style="padding: 1.25rem 0.5rem;">
+                <div style="display: flex; gap: 0.5rem;">
+                  <a href="{{ url_for('admin.edit_subject', subject_id=s.id) }}" class="btn btn-outline btn-sm">Edit</a>
+                  <form method="POST" action="{{ url_for('admin.delete_subject', subject_id=s.id) }}" 
+                        onsubmit="return confirm('Danger! Are you sure? Deleting this subject will remove it from all class schedules forever.')" 
+                        style="display: inline;">
+                    <button type="submit" class="btn btn-danger btn-sm" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2);">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">📖</div>
+          <p>No subjects in the curriculum.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

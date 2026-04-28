@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Register Faculty{% endblock %}
+{% block page_title %}🎓 Hire New Faculty Member{% endblock %}
+
+{% block content %}
+<div class="edit-page">
+  <div class="card" style="max-width: 700px; margin: 0 auto;">
+    <div class="card-header">
+      <h3 class="card-title">New Profile & Resource Assignment</h3>
+    </div>
+    
+    <form method="POST" style="padding: 2.5rem;">
+      <div class="form-group">
+        <label class="form-label">Full Faculty Name</label>
+        <input type="text" name="name" class="form-input" placeholder="e.g. Dr. Robert Brown" required>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Professional Email Address</label>
+        <input type="email" name="email" class="form-input" placeholder="faculty@university.edu" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Initial Login Password</label>
+        <input type="password" name="password" class="form-input" placeholder="At least 8 characters" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Home Department</label>
+        <select name="department_id" class="form-input" required>
+          <option value="">-- Select Faculty Department --</option>
+          {% for d in departments %}
+          <option value="{{ d.id }}">{{ d.name }} ({{ d.code }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      
+      <div class="form-group" style="margin-top: 2rem;">
+        <label class="form-label" style="display: flex; justify-content: space-between; align-items: center;">
+          Assigned Expertise (Subjects)
+          <span style="font-size: 0.75rem; font-weight: 500; color: var(--text-muted);">Used for conflict-free scheduling</span>
+        </label>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; background: transparent; padding: 1.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); max-height: 250px; overflow-y: auto;">
+          {% for s in subjects %}
+          <label style="display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='rgba(99,102,241,0.05)'" onmouseout="this.style.background='transparent'">
+            <label class="custom-checkbox">
+              <input type="checkbox" name="subject_ids" value="{{ s.id }}">
+              <span class="checkmark" style="width: 20px; height: 20px;"></span>
+            </label>
+            <div style="display: flex; flex-direction: column;">
+              <span style="font-size: 0.8125rem; font-weight: 700; color: var(--text-primary);">{{ s.code }}</span>
+              <span style="font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px;">{{ s.name }}</span>
+            </div>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+      
+      <div style="display: flex; gap: 1rem; margin-top: 2.5rem;">
+        <button type="submit" class="btn btn-primary" style="flex: 2;">🛡️ Register Faculty Profile</button>
+        <a href="{{ url_for('admin.teachers') }}" class="btn btn-outline" style="flex: 1; justify-content: center;">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

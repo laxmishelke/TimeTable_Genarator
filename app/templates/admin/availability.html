@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Teacher Availability{% endblock %}
+{% block page_title %}🛡️ Global Availability Management{% endblock %}
+
+{% block content %}
+<div class="availability-page">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Manage Faculty Constraints</h2>
+      <p style="font-size: 0.8125rem; color: var(--text-muted);">Select a teacher to view or update their available slots. Unchecked slots are considered constraints.</p>
+    </div>
+    
+    <div style="padding: 1.5rem; border-bottom: 1px solid var(--border-color); background: rgba(255,255,255,0.01);">
+      <form id="teacherSelectForm" style="display: flex; align-items: flex-end; gap: 1rem;">
+        <div class="form-group" style="flex: 1; margin-bottom: 0;">
+          <label class="form-label">Select Faculty Member</label>
+          <select name="teacher_id" id="teacherIdSelect" class="form-input" onchange="this.form.submit()">
+            <option value="">-- Choose a Teacher --</option>
+            {% for t in teachers %}
+            <option value="{{ t.id }}" {% if request.args.get('teacher_id', type=int) == t.id %}selected{% endif %}>{{ t.name }} ({{ t.email }})</option>
+            {% endfor %}
+          {% set selected_id = request.args.get('teacher_id', type=int) %}
+          </select>
+        </div>
+      </form>
+    </div>
+
+    {% if selected_id %}
+    <form method="POST" action="{{ url_for('admin.update_availability') }}" style="padding: 1.5rem;">
+      <input type="hidden" name="teacher_id" value="{{ selected_id }}">
+      <div style="overflow-x: auto;">
+        <table class="avail-grid">
+          <thead>
+            <tr>
+              <th style="width: 140px;">Time Slot</th>
+              {% for day in days %}
+              <th>{{ day }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for slot in slots %}
+            <tr>
+              <td class="slot-cell">
+                <div class="slot-label">{{ slot.label }}</div>
+                <div class="slot-time">{{ slot.start_time }} – {{ slot.end_time }}</div>
+              </td>
+              {% for day in days %}
+              <td class="chk-cell">
+                <label class="custom-checkbox">
+                  <input type="checkbox" name="{{ day }}_{{ slot.slot_number }}" 
+                         {% if avail_data.get((selected_id, day, slot.slot_number), True) %}checked{% endif %}>
+                  <span class="checkmark"></span>
+                </label>
+              </td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      
+      <div style="margin-top: 2rem; display: flex; justify-content: flex-end; gap: 1rem; align-items: center;">
+        <span style="font-size: 0.8125rem; color: var(--text-muted);">Changes will be enforced by the scheduler engine.</span>
+        <button type="submit" class="btn btn-primary" style="padding: 0.75rem 2rem;">🛡️ Update Constraints</button>
+      </div>
+    </form>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🛡️</div>
+      <p>Please select a faculty member from the dropdown above to manage their availability.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  .avail-grid { width: 100%; border-collapse: collapse; min-width: 800px; }
+  .avail-grid th { padding: 1rem; text-align: center; font-size: 0.8125rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid var(--border-color); }
+  .avail-grid td { border: 1px solid var(--border-color); vertical-align: middle; }
+  
+  .slot-cell { padding: 1rem; background: transparent; text-align: left; }
+  .slot-label { font-weight: 800; font-size: 0.8125rem; color: var(--text-muted); text-transform: uppercase; }
+  .slot-time { font-weight: 700; font-size: 0.9375rem; color: var(--primary); }
+
+  .chk-cell { padding: 0; height: 60px; text-align: center; }
+  .chk-cell:hover { background: rgba(248, 113, 113, 0.03); }
+
+  .custom-checkbox {
+    position: relative; cursor: pointer; font-size: 22px; user-select: none;
+    display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 100%;
+  }
+  .custom-checkbox input { position: absolute; opacity: 0; cursor: pointer; height: 0; width: 0; }
+  .checkmark {
+    position: relative; height: 28px; width: 28px; background-color: #f8fafc;
+    border: 1px solid var(--border-color); border-radius: 6px; transition: 0.2s;
+  }
+  .custom-checkbox:hover input ~ .checkmark { background-color: rgba(255,255,255,0.08); border-color: rgba(99,102,241,0.3); }
+  .custom-checkbox input:checked ~ .checkmark { background-color: var(--primary); border-color: var(--primary); }
+  .checkmark:after { content: ""; position: absolute; display: none; }
+  .custom-checkbox input:checked ~ .checkmark:after { display: block; }
+  .custom-checkbox .checkmark:after {
+    left: 10px; top: 6px; width: 5px; height: 10px; border: solid white;
+    border-width: 0 3px 3px 0; transform: rotate(45deg);
+  }
+</style>
+{% endblock %}

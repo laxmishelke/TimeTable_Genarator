@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}All Timetables{% endblock %}
+{% block page_title %}📅 Generated Timetables Catalog{% endblock %}
+
+{% block content %}
+<div class="timetables-page">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Timetable History</h2>
+      <div style="display: flex; gap: 0.5rem; align-items: center;">
+        {% if active_tt %}
+        <a href="{{ url_for('admin.view_timetable', timetable_id=active_tt.id, show_all=1) }}" class="btn btn-outline" style="border-color: #6366f1; color: #6366f1;">👀 View Master Schedule</a>
+        {% endif %}
+        <form method="GET" action="{{ url_for('admin.timetables') }}" style="display: inline;">
+           <button type="submit" class="btn btn-outline">🔄 Sync Metadata</button>
+        </form>
+        <a href="{{ url_for('admin.generate_timetable') }}" class="btn btn-primary">⚡ Generate New</a>
+      </div>
+    </div>
+    <div style="padding: 1.5rem;">
+      {% if timetables %}
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.875rem;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--border-color); color: var(--text-muted); text-align: left;">
+              <th style="padding: 1rem 0.5rem; font-weight: 700;">Name</th>
+              <th style="padding: 1rem 0.5rem; font-weight: 700;">Status</th>
+              <th style="padding: 1rem 0.5rem; font-weight: 700;">Generated At</th>
+              <th style="padding: 1rem 0.5rem; font-weight: 700;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tt in timetables %}
+            <tr style="border-bottom: 1px solid var(--border-color);">
+              <td style="padding: 1.25rem 0.5rem; font-weight: 700;">{{ tt.name }}</td>
+              <td style="padding: 1.25rem 0.5rem;">
+                <span class="tag {% if tt.status == 'active' %}badge-active{% else %}badge-danger{% endif %}">
+                  {{ tt.status | capitalize }}
+                </span>
+                {% if tt.is_active %}<span class="tag badge-active" style="margin-left: 0.5rem;">ACTIVE</span>{% endif %}
+              </td>
+              <td style="padding: 1.25rem 0.5rem; color: var(--text-muted);">{{ tt.generated_at.strftime('%Y-%m-%d %H:%M') }}</td>
+              <td style="padding: 1.25rem 0.5rem;">
+                <div style="display: flex; gap: 0.5rem;">
+                  <a href="{{ url_for('admin.view_timetable', timetable_id=tt.id) }}" class="btn btn-outline btn-sm">View Grid</a>
+                  {% if not tt.is_active %}
+                  <form method="POST" action="{{ url_for('admin.activate_timetable', timetable_id=tt.id) }}">
+                    <button type="submit" class="btn btn-primary btn-sm">🚀 Activate</button>
+                  </form>
+                  {% endif %}
+                  <form action="{{ url_for('admin.delete_timetable', timetable_id=tt.id) }}" method="POST" onsubmit="return confirm('Delete this timetable permanently?')">
+                    <button type="submit" class="btn btn-outline btn-sm" title="Delete Timetable" style="color: #ef4444; border-color: #fee2e2;">
+                      🗑 Delete
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">📅</div>
+          <p>No timetables found in history.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

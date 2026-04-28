@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Timetable System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body {
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      min-height: 100vh;
+    }
+    .login-container { width: 100%; max-width: 520px; padding: 1.5rem; }
+    .login-card { 
+      padding: 3.5rem; 
+      background: rgba(255, 255, 255, 0.95); 
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.8); 
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08); 
+      border-radius: 24px; 
+    }
+    .login-header { text-align: center; margin-bottom: 3rem; }
+    .login-logo { font-size: 3.5rem; margin-bottom: 1.25rem; }
+    .login-title { font-size: 2.25rem; font-weight: 800; color: #0f172a; margin-bottom: 0.5rem; letter-spacing: -0.025em; }
+    .login-subtitle { color: #64748b; font-size: 1rem; font-weight: 500; }
+    .role-toggle { display: flex; background: #f1f5f9; border-radius: 12px; padding: 0.4rem; margin-bottom: 2rem; border: 1px solid #e2e8f0; }
+    .role-toggle label { flex: 1; text-align: center; padding: 0.75rem; cursor: pointer; border-radius: 8px; font-size: 0.9375rem; font-weight: 700; color: #64748b; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+    .role-toggle input[type="radio"] { display: none; }
+    .role-toggle input[type="radio"]:checked + label { background: white; color: var(--primary); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); transform: translateY(-1px); }
+    
+    .password-wrapper { position: relative; width: 100%; }
+    .toggle-password { 
+      position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); 
+      cursor: pointer; font-size: 0.9rem; color: #64748b; font-weight: 600; 
+      user-select: none; padding: 2px 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo">🗓️</div>
+        <h1 class="login-title">Sign In</h1>
+        <p class="login-subtitle">Academic Timetable System</p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div style="padding: 0.75rem 1rem; border-radius: var(--radius-md); margin-bottom: 1.5rem;
+                 border: 1px solid rgba(239, 68, 68, 0.2); background: rgba(239, 68, 68, 0.08);
+                 color: #f87171; font-size: 0.875rem; font-weight: 600; text-align: center;">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('auth.login') }}" style="display: flex; flex-direction: column; gap: 1.25rem;">
+        
+        <div class="role-toggle">
+          <input type="radio" id="role_admin" name="role" value="admin" checked>
+          <label for="role_admin">Admin</label>
+          <input type="radio" id="role_teacher" name="role" value="teacher">
+          <label for="role_teacher">Teacher</label>
+          <input type="radio" id="role_student" name="role" value="student">
+          <label for="role_student">Student</label>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email or Roll Number</label>
+          <input type="text" name="login_id" class="form-input" placeholder="Enter your ID" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="password-wrapper">
+            <input type="password" name="password" id="passwordInput" class="form-input" placeholder="Your password" required>
+            <span class="toggle-password" onclick="togglePassVisibility()">Show</span>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="justify-content: center; padding: 0.875rem; font-size: 1rem; margin-top: 0.5rem;">
+          Continue to Dashboard
+        </button>
+      </form>
+
+      <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color); text-align: center;">
+        <p style="font-size: 0.8125rem; color: var(--text-muted);">
+          Forgot credentials? Contact IT Support.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function togglePassVisibility() {
+        const inp = document.getElementById('passwordInput');
+        const btn = document.querySelector('.toggle-password');
+        if (inp.type === 'password') {
+            inp.type = 'text';
+            btn.textContent = 'Hide';
+        } else {
+            inp.type = 'password';
+            btn.textContent = 'Show';
+        }
+    }
+  </script>
+</body>
+</html>

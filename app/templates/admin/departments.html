@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Departments{% endblock %}
+{% block page_title %}🏢 Academic Departments{% endblock %}
+
+{% block content %}
+<div class="departments-page">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">All Departments</h2>
+      <a href="{{ url_for('admin.add_department') }}" class="btn btn-primary">＋ New Department</a>
+    </div>
+    <div style="padding: 1.5rem;">
+      {% if departments %}
+        <table style="width: 100%; border-collapse: collapse;">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Code</th>
+              <th>Shift</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in departments %}
+            <tr>
+              <td style="font-weight: 700;">{{ d.name }}</td>
+              <td><span class="tag badge-active">{{ d.code }}</span></td>
+              <td>
+                {% if d.shift == 'morning' %}
+                <span class="tag" style="background: #fef9c3; color: #854d0e; border-color: #fde047;">☀️ Morning</span>
+                {% else %}
+                <span class="tag" style="background: #e0e7ff; color: #3730a3; border-color: #c7d2fe;">⛅ Afternoon</span>
+                {% endif %}
+              </td>
+              <td>
+                <div style="display: flex; gap: 0.5rem;">
+                  <a href="{{ url_for('admin.edit_department', dept_id=d.id) }}" class="btn btn-outline btn-sm">Edit</a>
+                  <form method="POST" action="{{ url_for('admin.delete_department', dept_id=d.id) }}" onsubmit="return confirm('Delete this department? This will fail if Subjects or Classes are still linked.')">
+                    <button type="submit" class="btn btn-outline btn-sm" style="color: #f87171;">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">🏢</div>
+          <p>No departments found. Create one to get started.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

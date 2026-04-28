@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Add Subjects - Step 2{% endblock %}
+{% block page_title %}📖 Subject Enrollment Wizard (Step 2/2){% endblock %}
+
+{% block content %}
+<div class="batch-page">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Curriculum Details for {{ group.name }}</h2>
+        <p style="font-size: 0.8125rem; color: var(--text-muted);">Department: {{ dept.name }} | Class Size: {{ group.student_count }}</p>
+      </div>
+      <span class="tag badge-active">{{ count }} Subjects to Add</span>
+    </div>
+    
+    <form method="POST" action="{{ url_for('admin.add_subject') }}" style="padding: 1.5rem;">
+      <input type="hidden" name="phase" value="2">
+      <input type="hidden" name="department_id" value="{{ dept.id }}">
+      <input type="hidden" name="group_id" value="{{ group.id }}">
+      <input type="hidden" name="count" value="{{ count }}">
+      
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; min-width: 800px;">
+          <thead>
+            <tr style="text-align: left; border-bottom: 1px solid var(--border-color);">
+              <th style="padding: 1rem 0.5rem;">#</th>
+              <th style="padding: 1rem 0.5rem; width: 25%;">Subject Name</th>
+              <th style="padding: 1rem 0.5rem; width: 12%;">Code</th>
+              <th style="padding: 1rem 0.5rem; width: 8%;">Lec/Wk</th>
+              <th style="padding: 1rem 0.5rem; width: 8%;">Credits</th>
+              <th style="padding: 1rem 0.5rem; width: 10%;">Lab Req?</th>
+              <th style="padding: 1rem 0.5rem; width: 10%;">Labs/Wk</th>
+              <th style="padding: 1rem 0.5rem; width: 10%;">Lab Hrs</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for i in range(count) %}
+            <tr style="border-bottom: 1px solid var(--border-color);">
+              <td style="padding: 1rem 0.5rem; color: var(--text-muted); font-weight: 700;">{{ i + 1 }}</td>
+              <td style="padding: 1rem 0.5rem;">
+                <input type="text" name="name" class="form-input" placeholder="e.g. Physics" required {% if i == 0 %}autofocus{% endif %}>
+              </td>
+              <td style="padding: 1rem 0.5rem;">
+                <input type="text" name="code" class="form-input" placeholder="e.g. PHY101" required style="text-transform: uppercase;">
+              </td>
+              <td style="padding: 1rem 0.5rem;">
+                <input type="number" name="lectures_per_week" class="form-input" value="3" min="1" max="10" required>
+              </td>
+              <td style="padding: 1rem 0.5rem;">
+                <input type="number" name="credit_hours" class="form-input" value="3" min="1" max="6" required>
+              </td>
+              <td style="padding: 1rem 0.5rem; text-align: center;">
+                <label class="custom-checkbox">
+                  <input type="checkbox" onchange="this.nextElementSibling.value = this.checked ? '1' : '0'">
+                  <input type="hidden" name="requires_lab_hidden" value="0">
+                  <span class="checkmark"></span>
+                </label>
+              </td>
+              <td style="padding: 1rem 0.5rem;">
+                <input type="number" name="labs_per_week" class="form-input" value="0" min="0" max="3">
+              </td>
+              <td style="padding: 1rem 0.5rem;">
+                <input type="number" name="lab_duration" class="form-input" value="2" min="1" max="4">
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      
+      <div style="display: flex; gap: 1rem; margin-top: 2rem; justify-content: flex-end;">
+        <a href="{{ url_for('admin.add_subject') }}" class="btn btn-outline" style="min-width: 120px; justify-content: center;">Back</a>
+        <button type="submit" class="btn btn-primary" style="min-width: 200px;">🚀 Finalize & Enroll Subjects</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">👥 Student Groups</span>
+    <span class="stat-val">{{ stats.groups or 0 }}</span>
+    <span style="font-size: 0.75rem; color: #4ade80;">Active Classes</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">🎓 Teachers</span>
+    <span class="stat-val">{{ stats.teachers or 0 }}</span>
+    <span style="font-size: 0.75rem; color: #4ade80;">Faculty Members</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">🏫 Rooms</span>
+    <span class="stat-val">{{ stats.rooms or 0 }}</span>
+    <span style="font-size: 0.75rem; color: #6366f1;">Available Venues</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">📖 Subjects</span>
+    <span class="stat-val">{{ stats.subjects or 0 }}</span>
+    <span style="font-size: 0.75rem; color: #6366f1;">Course Modules</span>
+  </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+  <!-- Recent Timetables -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">📅 Recent Timetables</h2>
+      <a href="{{ url_for('admin.timetables') }}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    <div style="padding: 1.5rem;">
+      {% if recent_tt %}
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.875rem; text-align: left;">
+          <thead>
+            <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-muted);">
+              <th style="padding: 0.75rem 0.5rem; font-weight: 600;">Name</th>
+              <th style="padding: 0.75rem 0.5rem; font-weight: 600;">Status</th>
+              <th style="padding: 0.75rem 0.5rem; font-weight: 600;">Created</th>
+              <th style="padding: 0.75rem 0.5rem; font-weight: 600;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tt in recent_tt %}
+            <tr style="border-bottom: 1px solid var(--border-color);">
+              <td style="padding: 1rem 0.5rem; font-weight: 700;">{{ tt.name }}</td>
+              <td style="padding: 1rem 0.5rem;">
+                <span class="tag {% if tt.status == 'active' %}badge-active{% else %}badge-danger{% endif %}">
+                  {{ tt.status | capitalize }}
+                </span>
+              </td>
+              <td style="padding: 1rem 0.5rem; color: var(--text-muted);">{{ tt.generated_at.strftime('%Y-%m-%d') }}</td>
+              <td style="padding: 1rem 0.5rem;">
+                <a href="{{ url_for('admin.view_timetable', timetable_id=tt.id) }}" class="btn btn-outline btn-sm">View</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">📅</div>
+          <p>No timetables generated yet.</p>
+          <a href="{{ url_for('admin.generate_timetable') }}" class="btn btn-primary" style="margin-top: 1rem;">Generate Now</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">⚡ Quick Actions</h2>
+    </div>
+    <div style="padding: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem;">
+      <a href="{{ url_for('admin.generate_timetable') }}" class="btn btn-primary" style="justify-content: center;">⚡ Start New Generation</a>
+      <a href="{{ url_for('admin.teachers') }}" class="btn btn-outline" style="justify-content: center;">🎓 Manage Faculty</a>
+      <a href="{{ url_for('admin.rooms') }}" class="btn btn-outline" style="justify-content: center;">🏫 Configure Rooms</a>
+      <a href="{{ url_for('admin.groups') }}" class="btn btn-outline" style="justify-content: center;">👥 Setup Classes</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
